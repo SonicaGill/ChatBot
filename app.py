@@ -1,20 +1,34 @@
+# app.py
 import os
-import groq
+import sys
+import subprocess
+from datetime import datetime
 import gradio as gr
+import groq
 
-# Set your Groq API key (Use HF secrets for security)
-api_key = os.getenv("GROQ_API_KEY")  # Set this in Hugging Face Spaces secrets
+# Ensure required packages are installed
+def install_missing_packages():
+    required_packages = ['groq', 'gradio']
+    for package in required_packages:
+        try:
+            __import__(package)
+        except ImportError:
+            subprocess.check_call([sys.executable, "-m", "pip", "install", package])
+
+install_missing_packages()
+
+# Load API Key securely
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")  # Fetch from environment
+
+if not GROQ_API_KEY:
+    raise ValueError("Groq API key is missing. Please set it as an environment variable.")
 
 # Initialize Groq client
-client = groq.Client(api_key=api_key)
+client = groq.Client(api_key=GROQ_API_KEY)
 
-# Function to interact with the Groq API
 def chat_with_groq(messages, model="mixtral-8x7b-32768"):
     """
     Sends a conversation history to Groq API and receives a response.
-    :param messages: List of messages for chat history
-    :param model: Groq model to use (default: mixtral-8x7b-32768)
-    :return: AI-generated response
     """
     try:
         response = client.chat.completions.create(
@@ -25,26 +39,28 @@ def chat_with_groq(messages, model="mixtral-8x7b-32768"):
     except Exception as e:
         return f"Error: {str(e)}"
 
-# Function to handle chatbot conversation in Gradio
-def chatbot(user_input, history):
+def chatbot(user_input, history=[]):
     """
-    Maintains conversation history and sends queries to Groq API.
-    :param user_input: Current user message
-    :param history: Previous conversation messages
-    :return: AI-generated response
+    Handles conversation by maintaining history and sending queries to Groq API.
     """
-    messages = [{"role": "system", "content": "You are a helpful AI assistant."}]
-
+    messages = [{"role": "system", "content": "You are a helpful AI assistant named Sonica's Bot."}]
+    
     for human, bot in history:
         messages.append({"role": "user", "content": human})
         messages.append({"role": "assistant", "content": bot})
-
+    
     messages.append({"role": "user", "content": user_input})
-
-    # Get AI response
+    
     ai_response = chat_with_groq(messages)
-
-    return ai_response
+    history.append((user_input, ai_response))
+    return ai_response, history
 
 # Create Gradio chatbot interface
-gr.ChatInterface(fn=chatbot, title="Groq AI Chatbot").launch(server_name="0.0.0.0", server_port=7860)
+gr.Interface(
+    fn=chatbot,
+    inputs=[gr.Textbox(label="User Input"), gr.State()],
+    outputs=[gr.Textbox(label="Sonica's Bot Response"), gr.State()],
+    title="Groq AI Chatbot",
+    description="Chat with Sonica's Bot powered by Groq AI.",
+    live=True
+).launch()
