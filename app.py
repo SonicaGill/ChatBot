@@ -24,7 +24,7 @@ def chat_with_groq(messages, model="mixtral-8x7b-32768"):
             model=model,
             messages=messages
         )
-        return response.choices[0].message.content  # ✅ Corrected syntax
+        return response.choices[0].message.content  # Corrected syntax
     except Exception as e:
         return f"Error: {str(e)}"
 
@@ -59,7 +59,7 @@ def chatbot(user_input, history=[]):
 # Create Gradio chatbot interface
 chatbot_ui = gr.ChatInterface(
     fn=chatbot,
-    title="Groq AI Chatbot 🤖",
+    title="Groq AI Chatbot",
     description="Chat with an AI assistant powered by Groq!",
 )
 
