@@ -9,11 +9,11 @@ api_key = os.getenv("GROQ_API_KEY")  # Set this in Hugging Face Spaces secrets
 client = groq.Client(api_key=api_key)
 
 # Function to interact with the Groq API
-def chat_with_groq(messages, model="mixtral-8x7b-32768"):
+def chat_with_groq(messages, model="llama-3.3-70b-versatile"):
     """
     Sends a conversation history to Groq API and receives a response.
     :param messages: List of messages for chat history
-    :param model: Groq model to use (default: mixtral-8x7b-32768)
+    :param model: Groq model to use (default: llama-3.3-70b-versatile)
     :return: AI-generated response
     """
     try:
